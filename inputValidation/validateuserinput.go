@@ -31,7 +31,7 @@ func GetUserEmail() string {
 	}
 	return userEmail
 }
-func GetUserTickets(remainTickets uint, bookings []string) uint {
+func GetUserTickets(remainTickets uint) (uint, uint) {
 	//Accept only valid ticket numbers that are greater than 0 and less than or equal to the remaining tickets
 	for isValidUserTickets := false; isValidUserTickets == false; {
 		fmt.Scan(&userTickets)
@@ -40,9 +40,8 @@ func GetUserTickets(remainTickets uint, bookings []string) uint {
 			fmt.Printf("Invalid ticket number.We only have %v tickets remaining,", remainTickets)
 		} else {
 			fmt.Printf("\nThank you %v for buying %v tickets. You will receive a confirmation email at %v shortly\n", userName, userTickets, userEmail)
-			bookings = append(bookings, userName)
 			remainTickets = remainTickets - userTickets
 		}
 	}
-	return remainTickets
+	return remainTickets, userTickets
 }
