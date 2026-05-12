@@ -3,19 +3,27 @@ package main
 import (
 	"fmt"
 	validateuserinput "goBookingApp/inputValidation"
+	"sync"
+	"time"
 )
 
-func main() {
-	const confName = "Go Conference"
-	var confTickets uint = 50
-	var remainTickets uint = confTickets
+const confName = "Go Conference"
 
-	type UserData struct {
-		userName      string
-		userEmail     string
-		ticketsBought uint
-	}
-	var booking = make([]UserData, 0)
+var confTickets uint = 50
+var remainTickets uint = confTickets
+
+type UserData struct {
+	userName      string
+	userEmail     string
+	ticketsBought uint
+}
+
+var booking = make([]UserData, 0)
+
+var wg = sync.WaitGroup{}
+
+func main() {
+
 	for i := 0; remainTickets > 0 && len(booking) < 50; i++ {
 		var userTickets uint = 0
 
@@ -43,7 +51,18 @@ func main() {
 		}
 		booking = append(booking, userData)
 
+		//Call function to send ticket to user's email
+		wg.Add(1)
+		go sendTicket(userName, userEmail, userTickets)
 	}
 	fmt.Printf("\n%v ", booking)
+	wg.Wait()
 
+}
+func sendTicket(userName string, userEmail string, userTickets uint) {
+	//Simulate sending ticket by sleeping for 3 seconds
+	time.Sleep(3 * time.Second)
+	var ticket = fmt.Sprintf("Hello %v you have successfully bought %v ticket(s) to %v\n", userName, userTickets, confName)
+	fmt.Printf("Sending ticket:\n%v\nto email address %v\n", ticket, userEmail)
+	wg.Done()
 }
